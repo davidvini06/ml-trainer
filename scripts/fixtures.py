@@ -1,0 +1,165 @@
+"""
+Эталонные числа для тестов TS-алгоритмов (src/learn/ml/*.ts) — считаются numpy / scipy / sklearn.
+Запуск: npm run fixtures  →  tests/fixtures/*.json (коммитятся в репозиторий).
+"""
+import json
+import pathlib
+
+import numpy as np
+from scipy import special, stats
+from sklearn.linear_model import ElasticNet, Lasso, LinearRegression, LogisticRegression, Ridge
+from sklearn.metrics import log_loss, mean_squared_error, r2_score
+from sklearn.preprocessing import StandardScaler
+
+OUT = pathlib.Path(__file__).resolve().parent.parent / "tests" / "fixtures"
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+def dump(name, obj):
+    def conv(o):
+        if isinstance(o, np.ndarray):
+            return o.tolist()
+        if isinstance(o, (np.floating, np.integer)):
+            return o.item()
+        raise TypeError(type(o))
+
+    (OUT / f"{name}.json").write_text(json.dumps(obj, default=conv, indent=1, ensure_ascii=False))
+    print("✓", name)
+
+
+def linreg():
+    rng = np.random.default_rng(1)
+    n = 30
+    X = rng.normal(size=(n, 2)) * [1.0, 3.0] + [2.0, -1.0]
+    y = 1.5 * X[:, 0] - 0.7 * X[:, 1] + 4 + rng.normal(scale=0.5, size=n)
+    lr = LinearRegression().fit(X, y)
+    w0, b0 = np.array([0.3, -0.2]), 0.5
+    r = X @ w0 + b0 - y
+    grad_w = 2 / n * X.T @ r
+    grad_b = 2 / n * r.sum()
+    # GD — эталонная реализация на numpy
+    w, b, eta = w0.copy(), b0, 0.02
+    for _ in range(100):
+        rr = X @ w + b - y
+        w, b = w - eta * 2 / n * X.T @ rr, b - eta * 2 / n * rr.sum()
+    A = np.hstack([np.ones((n, 1)), X])
+    lam = np.linalg.eigvalsh(2 / n * A.T @ A).max()
+    sc = StandardScaler().fit(X)
+    pred = lr.predict(X)
+    dump("linreg", {
+        "X": X, "y": y,
+        "normal": {"w": lr.coef_, "b": lr.intercept_},
+        "lstsq": np.linalg.lstsq(A, y, rcond=None)[0],
+        "w0": w0, "b0": b0,
+        "mse0": mean_squared_error(y, X @ w0 + b0),
+        "grad_w": grad_w, "grad_b": grad_b,
+        "gd": {"lr": eta, "steps": 100, "w": w, "b": b},
+        "max_stable_lr": 2 / lam,
+        "scaler": {"mu": sc.mean_, "sigma": sc.scale_, "Z0": sc.transform(X)[0]},
+        "r2": r2_score(y, pred),
+    })
+
+
+def logreg():
+    rng = np.random.default_rng(2)
+    n = 40
+    X = np.vstack([rng.normal([-1, -1], 1.2, size=(n // 2, 2)), rng.normal([1.2, 0.8], 1.2, size=(n // 2, 2))])
+    y = np.r_[np.zeros(n // 2), np.ones(n // 2)]
+    w0, b0 = np.array([0.5, -0.3]), 0.1
+    z = X @ w0 + b0
+    p = special.expit(z)
+    lam = 0.1
+    # sklearn: C·Σℓ + ½‖w‖²  ⇔  (1/n)Σℓ + (λ/2)‖w‖²  при C = 1/(nλ)
+    clf = LogisticRegression(C=1 / (n * lam), tol=1e-12, max_iter=10000).fit(X, y)
+    zs = np.array([-800.0, -30.0, -2.5, 0.0, 1e-3, 4.0, 40.0, 800.0])
+    dump("logreg", {
+        "X": X, "y": y, "w0": w0, "b0": b0,
+        "z_samples": zs, "sigmoid": special.expit(zs),
+        "loss0": log_loss(y, p),
+        "grad_w": X.T @ (p - y) / n, "grad_b": (p - y).mean(),
+        "l2": lam, "sk": {"w": clf.coef_[0], "b": clf.intercept_[0]},
+    })
+
+
+def regularization():
+    rng = np.random.default_rng(3)
+    n = 50
+    X = rng.normal(size=(n, 4)) * [1, 2, 0.5, 5]
+    X[:, 3] += 0.8 * X[:, 0]  # коррелированные признаки
+    y = 3 * X[:, 0] + 0 * X[:, 1] - 2 * X[:, 2] + 0.1 * X[:, 3] + 1 + rng.normal(scale=0.3, size=n)
+    out = {"X": X, "y": y, "ridge": [], "lasso": [], "enet": []}
+    for a in [0.01, 1.0, 10.0, 100.0]:
+        m = Ridge(alpha=a).fit(X, y)
+        out["ridge"].append({"alpha": a, "w": m.coef_, "b": m.intercept_})
+    for a in [0.01, 0.1, 0.5, 2.0]:
+        m = Lasso(alpha=a, tol=1e-12, max_iter=100000).fit(X, y)
+        out["lasso"].append({"alpha": a, "w": m.coef_, "b": m.intercept_})
+    for a, r in [(0.1, 0.5), (0.5, 0.2), (1.0, 0.8)]:
+        m = ElasticNet(alpha=a, l1_ratio=r, tol=1e-12, max_iter=100000).fit(X, y)
+        out["enet"].append({"alpha": a, "l1_ratio": r, "w": m.coef_, "b": m.intercept_})
+    Xc, yc = X - X.mean(0), y - y.mean()
+    out["alpha_max"] = np.abs(Xc.T @ yc).max() / n
+    # 2D-геометрия: (w − w*)ᵀA(w − w*) + λ(ρ‖w‖₁ + (1 − ρ)/2‖w‖²); L1 через w = u − v, u, v ≥ 0 (гладкая задача для L-BFGS-B)
+    from scipy.optimize import minimize
+    A = np.array([[2.0, 0.6], [0.6, 0.8]])
+    geo = []
+    for ws, lam, rho in [([1.5, 1.0], 1.0, 1.0), ([1.5, 1.0], 3.0, 1.0), ([2.0, -0.4], 0.8, 1.0), ([1.5, 1.0], 2.0, 0.0), ([1.5, 1.0], 2.0, 0.5)]:
+        ws = np.array(ws)
+
+        def f(z):
+            u, v = z[:2], z[2:]
+            w = u - v
+            return (w - ws) @ A @ (w - ws) + lam * (rho * (u + v).sum() + (1 - rho) / 2 * w @ w)
+
+        res = minimize(f, np.r_[np.maximum(ws, 0), np.maximum(-ws, 0)], method="L-BFGS-B", bounds=[(0, None)] * 4, options={"ftol": 1e-15, "gtol": 1e-12, "maxiter": 10000})
+        geo.append({"w_star": ws, "lambda": lam, "rho": rho, "w": res.x[:2] - res.x[2:]})
+    out["geo"] = {"A": A, "cases": geo}
+    dump("regularization", out)
+
+
+def basics():
+    xs = np.array([2.1, 3.4, 1.9, 2.8, 3.0, 2.2])
+    ys = np.array([1, 0, 1, 1, 0, 1, 1])
+    shape_cases = [
+        ((3, 1), (1, 4)), ((5, 3), (3,)), ((5, 3), (5,)), ((8, 1, 6, 1), (7, 1, 5)), ((32, 1, 5), (4, 5)),
+        ((2, 3), (3, 2)), ((), (4, 4)), ((1,), (7,)),
+    ]
+    bc = []
+    for a, b in shape_cases:
+        try:
+            bc.append({"a": a, "b": b, "out": np.broadcast_shapes(a, b)})
+        except ValueError:
+            bc.append({"a": a, "b": b, "out": None})
+    mm_cases = [((4, 3), (3, 5)), ((3,), (3, 5)), ((4, 3), (3,)), ((3,), (3,)), ((2, 4, 3), (3, 5)),
+                ((2, 1, 4, 3), (6, 3, 2)), ((4, 3), (4, 3)), ((10, 2, 3), (3,)), ((3,), (2, 3, 4))]
+    mm = []
+    for a, b in mm_cases:
+        try:
+            mm.append({"a": a, "b": b, "out": (np.empty(a) @ np.empty(b)).shape})
+        except ValueError:
+            mm.append({"a": a, "b": b, "out": None})
+    S = np.array([[4.0, 1.0, 0.5], [1.0, 3.0, 0.2], [0.5, 0.2, 1.0]])
+    vals, vecs = np.linalg.eigh(S)
+    order = np.argsort(vals)[::-1]
+    vecs = vecs[:, order]
+    for j in range(3):
+        if vecs[np.argmax(np.abs(vecs[:, j])), j] < 0:
+            vecs[:, j] *= -1
+    dump("basics", {
+        "bayes": {"prior": 0.01, "sens": 0.95, "spec": 0.9,
+                  "post": 0.01 * 0.95 / (0.01 * 0.95 + 0.99 * 0.1)},
+        "normal": {"xs": xs, "mu": 2.5, "sigma": 0.6,
+                   "loglik": stats.norm.logpdf(xs, 2.5, 0.6).sum(), "pdf1": stats.norm.pdf(2.1, 2.5, 0.6),
+                   "mle_mu": stats.norm.fit(xs)[0], "mle_sigma": stats.norm.fit(xs)[1]},
+        "bernoulli": {"ys": ys, "p": 0.7, "loglik": stats.bernoulli.logpmf(ys, 0.7).sum()},
+        "binom": {"k": 3, "n": 10, "p": 0.25, "pmf": stats.binom.pmf(3, 10, 0.25)},
+        "broadcast": bc, "matmul": mm,
+        "eig": {"S": S, "values": vals[order], "vectors": vecs},
+    })
+
+
+if __name__ == "__main__":
+    basics()
+    linreg()
+    logreg()
+    regularization()

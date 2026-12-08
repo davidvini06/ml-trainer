@@ -1,0 +1,21 @@
+/** Банк задач грузится по требованию: каждый блок — отдельный чанк JSON. */
+import type { BlockId, Problem } from '../lib/types';
+
+const LOADERS: Partial<Record<BlockId, () => Promise<{ default: Problem[] }>>> = {
+  b0: () => import('./bank/b0.json') as Promise<{ default: Problem[] }>,
+  b1: () => import('./bank/b1.json') as Promise<{ default: Problem[] }>,
+};
+
+const cache = new Map<BlockId, Promise<Problem[]>>();
+
+export function loadBlock(block: BlockId): Promise<Problem[]> {
+  let p = cache.get(block);
+  if (!p) {
+    const loader = LOADERS[block];
+    p = loader ? loader().then((m) => m.default) : Promise.resolve([]);
+    cache.set(block, p);
+  }
+  return p;
+}
+
+export const BANK_BLOCKS = Object.keys(LOADERS) as BlockId[];
