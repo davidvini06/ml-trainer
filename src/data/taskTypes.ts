@@ -63,6 +63,16 @@ export const TASK_LIST: TaskType[] = [
   T('cv-fits', 'Сколько обучений у GridSearchCV', 'b4', 'tuning'),
   T('random-search', 'Сколько испытаний случайного поиска', 'b4', 'tuning'),
   T('concept-b4', 'Вопросы: валидация, подбор, утечки', 'b4', 'pipeline', 'concept'),
+  T('knn-vote', 'kNN: голосование соседей', 'b5', 'knn'),
+  T('knn-metric', 'Расстояния L1 и L2', 'b5', 'knn'),
+  T('svm-margin', 'SVM: ширина полосы и hinge loss', 'b5', 'svm'),
+  T('kmeans-step', 'Шаг k-means и инерция', 'b5', 'clustering'),
+  T('dbscan-kind', 'DBSCAN: тип точки', 'b5', 'clustering'),
+  T('pca-eig', 'PCA: собственные значения 2×2', 'b5', 'pca'),
+  T('pca-k', 'PCA: сколько компонент оставить', 'b5', 'pca'),
+  T('target-enc', 'Target encoding со сглаживанием', 'b5', 'encoding'),
+  T('onehot-cols', 'Сколько столбцов после one-hot', 'b5', 'encoding'),
+  T('concept-b5', 'Вопросы: классические алгоритмы', 'b5', 'encoding', 'concept'),
 ];
 
 export const TASK_TYPES: Record<string, TaskType> = Object.fromEntries(TASK_LIST.map((t) => [t.id, t]));

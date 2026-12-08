@@ -33,4 +33,11 @@ export const SIMS: Record<SimId, LazyExoticComponent<ComponentType>> = {
   'poly-degree': lazy(() => import('./PolyDegreeSim')),
   'hp-search': lazy(() => import('./HpSearchSim')),
   leakage: lazy(() => import('./LeakageSim')),
+  'knn-boundary': lazy(() => import('./KnnSim')),
+  'svm-margin': lazy(() => import('./SvmSim')),
+  'kmeans-steps': lazy(() => import('./KMeansSim')),
+  dbscan: lazy(() => import('./DbscanSim')),
+  'pca-2d': lazy(() => import('./Pca2dSim')),
+  'pca-3d': lazy(() => import('./Pca3dSim')),
+  'target-encoding': lazy(() => import('./TargetEncodingSim')),
 };

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { EXERCISES } from '../code/exercises';
 import { CARDS } from '../data/cards';
+import { ALL_STEP_KEYS, PROJECTS, stepKey } from '../data/projects';
 import { BLOCK_TITLES, TASK_LIST } from '../data/taskTypes';
 import { CHAPTERS } from '../learn/chapters';
 import { countLearned } from '../lib/leitner';
@@ -37,6 +38,17 @@ export function ProgressMode() {
         <div className="card stat-card"><div className="stat-big">{totalAttempts ? Math.round((totalCorrect / totalAttempts) * 100) : 0}%</div><div className="muted">верных из {totalAttempts} задач</div></div>
         <div className="card stat-card"><div className="stat-big">{EXERCISES.filter((e) => state.code[e.id]?.passed).length}/{EXERCISES.length}</div><div className="muted">упражнений «Код»</div></div>
         <div className="card stat-card"><div className="stat-big">{countLearned(CARDS.map((c) => c.id), state.deck)}/{CARDS.length}</div><div className="muted">карточек выучено</div></div>
+        <div className="card stat-card"><div className="stat-big">{ALL_STEP_KEYS.filter((k) => state.projects.includes(k)).length}/{ALL_STEP_KEYS.length}</div><div className="muted">шагов проектов</div></div>
+      </div>
+
+      <div className="card">
+        <div className="panel-title">Проекты</div>
+        <div className="progress-grid">
+          {PROJECTS.map((p) => [
+            <button key={`l${p.id}`} type="button" className="link-btn" onClick={() => navigate('projects')}>{p.title}</button>,
+            <Bar key={`b${p.id}`} value={p.steps.filter((s) => state.projects.includes(stepKey(p.id, s.id))).length} total={p.steps.length} />,
+          ])}
+        </div>
       </div>
 
       {weak.length > 0 && (

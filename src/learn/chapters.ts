@@ -8,6 +8,7 @@ import { B01_CHAPTERS } from './chaptersB01';
 import { B2_CHAPTERS } from './chaptersB2';
 import { B3_CHAPTERS } from './chaptersB3';
 import { B4_CHAPTERS } from './chaptersB4';
+import { B5_CHAPTERS } from './chaptersB5';
 
 export type SimId =
   | 'broadcast' | 'vectorize'
@@ -18,7 +19,8 @@ export type SimId =
   | 'reg-geometry' | 'weight-path' | 'scaling'
   | 'threshold-confusion' | 'roc-pr' | 'stratify' | 'class-weight' | 'reg-outlier'
   | 'tree-split' | 'tree-depth' | 'tree-reg' | 'bootstrap' | 'forest' | 'boosting' | 'early-stop' | 'bias-variance'
-  | 'cv-folds' | 'poly-degree' | 'hp-search' | 'leakage';
+  | 'cv-folds' | 'poly-degree' | 'hp-search' | 'leakage'
+  | 'knn-boundary' | 'svm-margin' | 'kmeans-steps' | 'dbscan' | 'pca-2d' | 'pca-3d' | 'target-encoding';
 
 export type Block =
   | { type: 'h'; text: string }
@@ -62,6 +64,6 @@ export interface Chapter {
   exercises: string[];
 }
 
-export const CHAPTERS: Chapter[] = [...B01_CHAPTERS, ...B2_CHAPTERS, ...B3_CHAPTERS, ...B4_CHAPTERS];
+export const CHAPTERS: Chapter[] = [...B01_CHAPTERS, ...B2_CHAPTERS, ...B3_CHAPTERS, ...B4_CHAPTERS, ...B5_CHAPTERS];
 
 export const chapterById = (id: string) => CHAPTERS.find((c) => c.id === id);

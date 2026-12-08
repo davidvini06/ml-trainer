@@ -261,6 +261,52 @@ def validation():
     dump("validation", {"kfold": kf, "strat": strat, "tss": tss, "poly": {"x": x, "y": y, "xt": xt, "fits": poly}, "polyfeat": pf})
 
 
+def classic():
+    from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
+    from sklearn.svm import SVC
+    from sklearn.cluster import KMeans, DBSCAN
+    from sklearn.decomposition import PCA
+    from sklearn.preprocessing import TargetEncoder
+    from sklearn.datasets import make_blobs, make_moons
+    rng = np.random.default_rng(21)
+    X = rng.normal(size=(40, 2)); y = (X[:, 0] + 0.5 * X[:, 1] + rng.normal(0, 0.5, 40) > 0).astype(int)
+    Q = rng.normal(size=(25, 2))
+    knn = [{"k": k, "metric": m, "pred": KNeighborsClassifier(k, p=(1 if m == "l1" else 2)).fit(X, y).predict(Q)}
+           for k, m in [(1, "l2"), (3, "l2"), (7, "l1"), (15, "l2")]]
+    yr = X[:, 0] ** 2 + rng.normal(0, 0.1, 40)
+    knnr = KNeighborsRegressor(5).fit(X, yr).predict(Q)
+    svm = []
+    Xs, ys = make_blobs(40, centers=[[-1, -1], [1.2, 1]], cluster_std=0.9, random_state=3)
+    for C in [0.05, 1.0, 100.0]:
+        m = SVC(kernel="linear", C=C, tol=1e-6).fit(Xs, ys)
+        svm.append({"kernel": "linear", "C": C, "w": m.coef_[0], "b": m.intercept_[0], "dec": m.decision_function(Q), "nsv": int(m.n_support_.sum())})
+    Xm, ym = make_moons(60, noise=0.15, random_state=1)
+    m = SVC(kernel="rbf", C=3.0, gamma=1.5, tol=1e-6).fit(Xm, ym)
+    svm.append({"kernel": "rbf", "C": 3.0, "gamma": 1.5, "X": Xm, "y": ym, "dec": m.decision_function(Q), "nsv": int(m.n_support_.sum())})
+    Xk, _ = make_blobs(90, centers=3, cluster_std=1.1, random_state=5)
+    init = Xk[[0, 1, 2]]
+    km = KMeans(3, init=init, n_init=1, tol=0, algorithm="lloyd").fit(Xk)
+    db = []
+    for eps, ms in [(0.3, 5), (0.2, 4), (0.45, 10)]:
+        d = DBSCAN(eps=eps, min_samples=ms).fit(Xm)
+        core = np.zeros(len(Xm), bool); core[d.core_sample_indices_] = True
+        db.append({"eps": eps, "ms": ms, "labels": d.labels_, "core": core.astype(int)})
+    Xp = rng.multivariate_normal([1, -2, 0.5], [[3, 1.2, 0.4], [1.2, 1.5, -0.3], [0.4, -0.3, 0.5]], 50)
+    p = PCA().fit(Xp)
+    cats = np.array(rng.choice(list("abcdefg"), 40, p=[.3, .2, .15, .15, .1, .05, .05]))
+    yt = (rng.random(40) < np.where(np.isin(cats, list("abc")), 0.7, 0.3)).astype(int)
+    te = TargetEncoder(smooth=4.0, target_type="binary").fit(cats[:, None], yt)
+    te_oof = TargetEncoder(smooth=4.0, target_type="binary", cv=5, shuffle=False).fit_transform(cats[:, None], yt)
+    dump("classic", {
+        "knn": {"X": X, "y": y, "Q": Q, "cases": knn, "yr": yr, "reg5": knnr},
+        "svm": {"X": Xs, "y": ys, "Q": Q, "cases": svm},
+        "kmeans": {"X": Xk, "init": init, "labels": km.labels_, "centers": km.cluster_centers_, "inertia": km.inertia_, "iters": km.n_iter_},
+        "dbscan": {"X": Xm, "cases": db},
+        "pca": {"X": Xp, "components": p.components_, "var": p.explained_variance_, "ratio": p.explained_variance_ratio_, "Z": p.transform(Xp)},
+        "te": {"cats": cats.tolist(), "y": yt, "smooth": 4.0, "enc": te.transform(cats[:, None])[:, 0], "oof": te_oof[:, 0]},
+    })
+
+
 if __name__ == "__main__":
     basics()
     linreg()
@@ -269,3 +315,4 @@ if __name__ == "__main__":
     metrics()
     trees()
     validation()
+    classic()

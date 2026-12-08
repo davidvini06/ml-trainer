@@ -6,6 +6,7 @@ import { useAppState } from './state/AppStateContext';
 const PracticeMode = lazy(() => import('./modes/PracticeMode').then((m) => ({ default: m.PracticeMode })));
 const CodeMode = lazy(() => import('./modes/CodeMode').then((m) => ({ default: m.CodeMode })));
 const CardsMode = lazy(() => import('./modes/CardsMode').then((m) => ({ default: m.CardsMode })));
+const ProjectsMode = lazy(() => import('./modes/ProjectsMode').then((m) => ({ default: m.ProjectsMode })));
 const ProgressMode = lazy(() => import('./modes/ProgressMode').then((m) => ({ default: m.ProgressMode })));
 
 export const MODES = [
@@ -13,10 +14,11 @@ export const MODES = [
   { id: 'practice', label: 'Практика', icon: '✎' },
   { id: 'code', label: 'Код', icon: '⌨' },
   { id: 'cards', label: 'Карточки', icon: '⧉' },
+  { id: 'projects', label: 'Проекты', icon: '◆' },
   { id: 'progress', label: 'Прогресс', icon: '▤' },
 ] as const;
 
-/** Цифры 1–5 переключают режимы (когда фокус не в поле ввода). */
+/** Цифры 1–6 переключают режимы (когда фокус не в поле ввода). */
 function useModeDigits() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -63,6 +65,7 @@ export function App() {
           {mode === 'practice' && <PracticeMode arg={route.arg} />}
           {mode === 'code' && <CodeMode arg={route.arg} />}
           {mode === 'cards' && <CardsMode />}
+          {mode === 'projects' && <ProjectsMode />}
           {mode === 'progress' && <ProgressMode />}
         </Suspense>
       </main>

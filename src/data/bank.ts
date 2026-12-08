@@ -7,6 +7,7 @@ const LOADERS: Partial<Record<BlockId, () => Promise<{ default: Problem[] }>>> =
   b2: () => import('./bank/b2.json') as Promise<{ default: Problem[] }>,
   b3: () => import('./bank/b3.json') as Promise<{ default: Problem[] }>,
   b4: () => import('./bank/b4.json') as Promise<{ default: Problem[] }>,
+  b5: () => import('./bank/b5.json') as Promise<{ default: Problem[] }>,
 };
 
 const cache = new Map<BlockId, Promise<Problem[]>>();
