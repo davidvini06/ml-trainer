@@ -4,6 +4,7 @@
  */
 import type { BlockId } from '../lib/types';
 import { B2_EXERCISES } from './exercisesB2';
+import { B3_EXERCISES } from './exercisesB3';
 
 export interface Exercise {
   id: string;
@@ -742,6 +743,6 @@ def test_predictions():
   },
 ];
 
-export const EXERCISES: Exercise[] = [...B01_EXERCISES, ...B2_EXERCISES];
+export const EXERCISES: Exercise[] = [...B01_EXERCISES, ...B2_EXERCISES, ...B3_EXERCISES];
 
 export const exerciseById = (id: string) => EXERCISES.find((e) => e.id === id);

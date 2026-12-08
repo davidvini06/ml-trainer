@@ -205,9 +205,45 @@ def metrics():
     })
 
 
+def trees():
+    from scipy.stats import entropy as sp_entropy
+    from sklearn.ensemble import GradientBoostingRegressor
+    from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+    rng = np.random.default_rng(3)
+    counts = [[5, 5], [9, 1], [3, 4, 7], [10, 0]]
+    imp = [{"counts": c, "gini": 1 - sum((np.array(c) / sum(c)) ** 2), "entropy": sp_entropy(c, base=2)} for c in counts]
+    # классификация 2D: значения с 3 знаками, чтобы не было равных по качеству сплитов
+    Xc = np.round(rng.normal(size=(80, 2)) * [1.0, 1.3], 3)
+    yc = ((Xc[:, 0] + 0.5 * Xc[:, 1] ** 2 + rng.normal(0, 0.5, 80)) > 0.6).astype(int)
+    Xt = np.round(rng.uniform(-2.5, 2.5, size=(200, 2)), 3) + 0.0005   # не попадаем ровно на пороги
+    clf = {}
+    for crit in ["gini", "entropy"]:
+        for depth in [1, 2, 4]:
+            m = DecisionTreeClassifier(criterion=crit, max_depth=depth, random_state=0).fit(Xc, yc)
+            clf[f"{crit}-{depth}"] = {"pred": m.predict(Xt), "proba": m.predict_proba(Xt)[:, 1],
+                                      "root_feature": m.tree_.feature[0], "root_threshold": m.tree_.threshold[0]}
+    # регрессия 1D
+    xr = np.round(np.sort(rng.uniform(0, 10, 40)), 3)
+    yr = np.sin(xr) + rng.normal(0, 0.3, 40)
+    xt = np.linspace(0.01, 9.99, 101) + 0.0003
+    reg = {}
+    for depth in [1, 3]:
+        m = DecisionTreeRegressor(max_depth=depth, random_state=0).fit(xr[:, None], yr)
+        reg[str(depth)] = {"pred": m.predict(xt[:, None]), "root_threshold": m.tree_.threshold[0]}
+    gbr = GradientBoostingRegressor(n_estimators=30, learning_rate=0.3, max_depth=2, random_state=0).fit(xr[:, None], yr)
+    staged = list(gbr.staged_predict(xt[:, None]))
+    dump("trees", {
+        "imp": imp,
+        "clf": {"X": Xc, "y": yc, "Xt": Xt, "models": clf},
+        "reg": {"x": xr, "y": yr, "xt": xt, "models": reg},
+        "gbr": {"lr": 0.3, "depth": 2, "n": 30, "init": yr.mean(), "stage1": staged[0], "stage5": staged[4], "stage30": staged[29]},
+    })
+
+
 if __name__ == "__main__":
     basics()
     linreg()
     logreg()
     regularization()
     metrics()
+    trees()

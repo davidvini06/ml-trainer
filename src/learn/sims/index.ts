@@ -21,4 +21,12 @@ export const SIMS: Record<SimId, LazyExoticComponent<ComponentType>> = {
   stratify: lazy(() => import('./StratifySim')),
   'class-weight': lazy(() => import('./ClassWeightSim')),
   'reg-outlier': lazy(() => import('./RegOutlierSim')),
+  'tree-split': lazy(() => import('./TreeSplitSim')),
+  'tree-depth': lazy(() => import('./TreeDepthSim')),
+  'tree-reg': lazy(() => import('./TreeRegSim')),
+  bootstrap: lazy(() => import('./BootstrapSim')),
+  forest: lazy(() => import('./ForestSim')),
+  boosting: lazy(() => import('./BoostingSim')),
+  'early-stop': lazy(() => import('./EarlyStopSim')),
+  'bias-variance': lazy(() => import('./BiasVarianceSim')),
 };

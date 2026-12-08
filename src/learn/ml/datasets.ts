@@ -53,3 +53,25 @@ export function regressionData(seed: number, n: number, trueW: number[], noise: 
   const y = X.map((row) => row.reduce((s, v, j) => s + v * trueW[j], 0) + noise * gaussian(rng));
   return { X, y };
 }
+
+/** Два «полумесяца» (как sklearn.datasets.make_moons): класс 0 — верхняя дуга, класс 1 — нижняя, со смещением. */
+export function moons(seed: number, n: number, noise: number) {
+  const rng = new Rng(seed);
+  const X: number[][] = [];
+  const y: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const cls = i % 2;
+    const t = Math.PI * rng.next();
+    const p = cls === 0 ? [Math.cos(t), Math.sin(t)] : [1 - Math.cos(t), 0.5 - Math.sin(t)];
+    X.push([p[0] + noise * gaussian(rng), p[1] + noise * gaussian(rng)]);
+    y.push(cls);
+  }
+  return { X, y };
+}
+
+/** y = f(x) + шум на равномерной сетке случайных x из [lo, hi]. */
+export function noisy1d(seed: number, n: number, f: (x: number) => number, noise: number, lo: number, hi: number) {
+  const rng = new Rng(seed);
+  const x = Array.from({ length: n }, () => lo + (hi - lo) * rng.next()).sort((a, b) => a - b);
+  return { x, y: x.map((v) => f(v) + noise * gaussian(rng)) };
+}

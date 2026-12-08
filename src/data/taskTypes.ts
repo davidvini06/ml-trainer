@@ -46,6 +46,15 @@ export const TASK_LIST: TaskType[] = [
   T('mape', 'MAPE', 'b2', 'reg-metrics'),
   T('r2-negative', 'Отрицательный R²', 'b2', 'reg-metrics'),
   T('concept-b2', 'Вопросы: метрики', 'b2', 'roc', 'concept'),
+  T('gini-entropy', 'Gini и энтропия узла', 'b3', 'tree'),
+  T('info-gain', 'Прирост информации сплита', 'b3', 'tree'),
+  T('best-threshold-1d', 'Лучший порог в 1D', 'b3', 'tree'),
+  T('reg-stump', 'Регрессионный пень', 'b3', 'tree'),
+  T('oob', 'Бутстрэп и out-of-bag', 'b3', 'forest'),
+  T('ensemble-var', 'Дисперсия усреднения', 'b3', 'forest'),
+  T('boost-step', 'Шаг градиентного бустинга', 'b3', 'boosting'),
+  T('boost-shrink', 'Learning rate бустинга', 'b3', 'boosting'),
+  T('concept-b3', 'Вопросы: деревья и ансамбли', 'b3', 'bag-vs-boost', 'concept'),
 ];
 
 export const TASK_TYPES: Record<string, TaskType> = Object.fromEntries(TASK_LIST.map((t) => [t.id, t]));
