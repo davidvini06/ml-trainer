@@ -5,6 +5,7 @@
  */
 import type { BlockId } from '../lib/types';
 import { B01_CHAPTERS } from './chaptersB01';
+import { B2_CHAPTERS } from './chaptersB2';
 
 export type SimId =
   | 'broadcast' | 'vectorize'
@@ -12,7 +13,8 @@ export type SimId =
   | 'linreg-fit' | 'loss-surface'
   | 'gd-lr' | 'gd-contour'
   | 'sigmoid' | 'logreg-boundary'
-  | 'reg-geometry' | 'weight-path' | 'scaling';
+  | 'reg-geometry' | 'weight-path' | 'scaling'
+  | 'threshold-confusion' | 'roc-pr' | 'stratify' | 'class-weight' | 'reg-outlier';
 
 export type Block =
   | { type: 'h'; text: string }
@@ -56,6 +58,6 @@ export interface Chapter {
   exercises: string[];
 }
 
-export const CHAPTERS: Chapter[] = [...B01_CHAPTERS];
+export const CHAPTERS: Chapter[] = [...B01_CHAPTERS, ...B2_CHAPTERS];
 
 export const chapterById = (id: string) => CHAPTERS.find((c) => c.id === id);

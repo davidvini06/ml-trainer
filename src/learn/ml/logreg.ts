@@ -39,21 +39,23 @@ export function logLossFromLogits(y: Vec, z: Vec): number {
   return s / y.length;
 }
 
-export function logGrad(X: Mat, y: Vec, m: LinModel): { dw: Vec; db: number } {
+/** Градиент log loss; sw — веса объектов (sample_weight / class_weight), лосс нормируется на Σ sw. */
+export function logGrad(X: Mat, y: Vec, m: LinModel, sw?: Vec): { dw: Vec; db: number } {
   const n = X.length;
-  const r = predictProba(X, m).map((p, i) => p - y[i]);
+  const total = sw ? sw.reduce((a, v) => a + v, 0) : n;
+  const r = predictProba(X, m).map((p, i) => (p - y[i]) * (sw ? sw[i] : 1));
   return {
-    dw: m.w.map((_, j) => r.reduce((s, ri, i) => s + ri * X[i][j], 0) / n),
-    db: r.reduce((s, ri) => s + ri, 0) / n,
+    dw: m.w.map((_, j) => r.reduce((s, ri, i) => s + ri * X[i][j], 0) / total),
+    db: r.reduce((s, ri) => s + ri, 0) / total,
   };
 }
 
 /** GD по log loss (+ необязательный L2-штраф (λ/2)·‖w‖², свободный член не штрафуется). */
-export function logFit(X: Mat, y: Vec, lr: number, steps: number, l2 = 0, init?: LinModel): { model: LinModel; loss: number[] } {
+export function logFit(X: Mat, y: Vec, lr: number, steps: number, l2 = 0, init?: LinModel, sw?: Vec): { model: LinModel; loss: number[] } {
   let m: LinModel = init ?? { w: X[0].map(() => 0), b: 0 };
   const loss: number[] = [];
   for (let t = 0; t < steps; t++) {
-    const { dw, db } = logGrad(X, y, m);
+    const { dw, db } = logGrad(X, y, m, sw);
     m = { w: m.w.map((wj, j) => wj - lr * (dw[j] + l2 * wj)), b: m.b - lr * db };
     loss.push(logLossFromLogits(y, logits(X, m)));
   }

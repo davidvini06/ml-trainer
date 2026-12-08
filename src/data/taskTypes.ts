@@ -33,6 +33,19 @@ export const TASK_LIST: TaskType[] = [
   T('lasso-1d', 'Lasso и soft-thresholding', 'b1', 'regularization'),
   T('zscore', 'StandardScaler', 'b1', 'regularization'),
   T('concept-b1', 'Вопросы: линейные модели', 'b1', 'regularization', 'concept'),
+  T('conf-metrics', 'Precision, recall, F1 по матрице', 'b2', 'confusion'),
+  T('fbeta', 'Fβ: когда одна ошибка дороже', 'b2', 'confusion'),
+  T('scores-confusion', 'Скоры + порог → матрица ошибок', 'b2', 'confusion'),
+  T('roc-point', 'Точка ROC: TPR и FPR', 'b2', 'roc'),
+  T('auc-pairs', 'ROC-AUC подсчётом пар', 'b2', 'roc'),
+  T('prevalence-precision', 'Precision при редком классе', 'b2', 'roc'),
+  T('threshold-cost', 'Порог по стоимости ошибок', 'b2', 'roc'),
+  T('class-weights', "Веса class_weight='balanced'", 'b2', 'imbalance'),
+  T('dumb-accuracy', 'Accuracy «тупой» модели', 'b2', 'imbalance'),
+  T('reg-metrics', 'MAE, RMSE, R²', 'b2', 'reg-metrics'),
+  T('mape', 'MAPE', 'b2', 'reg-metrics'),
+  T('r2-negative', 'Отрицательный R²', 'b2', 'reg-metrics'),
+  T('concept-b2', 'Вопросы: метрики', 'b2', 'roc', 'concept'),
 ];
 
 export const TASK_TYPES: Record<string, TaskType> = Object.fromEntries(TASK_LIST.map((t) => [t.id, t]));

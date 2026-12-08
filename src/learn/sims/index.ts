@@ -16,4 +16,9 @@ export const SIMS: Record<SimId, LazyExoticComponent<ComponentType>> = {
   'reg-geometry': lazy(() => import('./RegGeometrySim')),
   'weight-path': lazy(() => import('./WeightPathSim')),
   scaling: lazy(() => import('./ScalingSim')),
+  'threshold-confusion': lazy(() => import('./ThresholdSim')),
+  'roc-pr': lazy(() => import('./RocPrSim')),
+  stratify: lazy(() => import('./StratifySim')),
+  'class-weight': lazy(() => import('./ClassWeightSim')),
+  'reg-outlier': lazy(() => import('./RegOutlierSim')),
 };

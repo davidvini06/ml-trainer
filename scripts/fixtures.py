@@ -158,8 +158,56 @@ def basics():
     })
 
 
+def metrics():
+    from sklearn.metrics import (accuracy_score, average_precision_score, confusion_matrix, f1_score, fbeta_score,
+                                 mean_absolute_error, mean_absolute_percentage_error, precision_score, recall_score,
+                                 roc_auc_score, roc_curve)
+    from sklearn.utils.class_weight import compute_class_weight
+    rng = np.random.default_rng(7)
+    n = 40
+    y = (rng.random(n) < 0.35).astype(int)
+    # скоры с совпадениями (ties), чтобы проверить группировку одинаковых порогов
+    scores = np.round(np.clip(0.35 * y + rng.normal(0.4, 0.22, n), 0, 1), 1)
+    cls = []
+    for t in [0.3, 0.5, 0.7]:
+        yp = (scores >= t).astype(int)
+        tn, fp, fn, tp = confusion_matrix(y, yp, labels=[0, 1]).ravel()
+        cls.append({"t": t, "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+                    "accuracy": accuracy_score(y, yp), "precision": precision_score(y, yp, zero_division=0),
+                    "recall": recall_score(y, yp, zero_division=0), "f1": f1_score(y, yp, zero_division=0),
+                    "f2": fbeta_score(y, yp, beta=2, zero_division=0), "f05": fbeta_score(y, yp, beta=0.5, zero_division=0)})
+    fpr, tpr, thr = roc_curve(y, scores, drop_intermediate=False)
+    assert np.isinf(thr[0])
+    # дисбаланс: веса balanced и логрегрессия с class_weight (без штрафа, большой C)
+    Xi = np.vstack([rng.normal([0, 0], 1.0, size=(90, 2)), rng.normal([1.5, 1.0], 1.0, size=(10, 2))])
+    yi = np.array([0] * 90 + [1] * 10)
+    cw = compute_class_weight("balanced", classes=np.array([0, 1]), y=yi)
+    lr_plain = LogisticRegression(C=1e10, tol=1e-12, max_iter=10000).fit(Xi, yi)
+    lr_bal = LogisticRegression(C=1e10, tol=1e-12, max_iter=10000, class_weight="balanced").fit(Xi, yi)
+    # регрессия: с выбросом, нулевым y и отрицательным R²
+    yr = rng.normal(5, 2, 15)
+    pr = yr + rng.normal(0, 1, 15)
+    pr[3] += 8
+    y0 = np.array([0.0, 1.0, 2.0, 3.0])
+    p0 = np.array([0.1, 1.1, 1.9, 3.0])
+    reg = {"y": yr, "p": pr, "mae": mean_absolute_error(yr, pr), "mse": mean_squared_error(yr, pr),
+           "rmse": np.sqrt(mean_squared_error(yr, pr)), "mape": mean_absolute_percentage_error(yr, pr), "r2": r2_score(yr, pr),
+           "bad_p": np.full(15, yr.mean() + 3), "bad_r2": r2_score(yr, np.full(15, yr.mean() + 3)),
+           "y0": y0, "p0": p0, "mape0": mean_absolute_percentage_error(y0, p0)}
+    dump("metrics", {
+        "y": y, "scores": scores, "cls": cls,
+        "roc": {"fpr": fpr, "tpr": tpr, "thresholds": thr[1:]},
+        "auc": roc_auc_score(y, scores), "ap": average_precision_score(y, scores),
+        "imb": {"X": Xi, "y": yi, "weights": cw,
+                "plain": {"w": lr_plain.coef_[0], "b": lr_plain.intercept_[0]},
+                "balanced": {"w": lr_bal.coef_[0], "b": lr_bal.intercept_[0]}},
+        "reg": reg,
+    })
+
+
 if __name__ == "__main__":
     basics()
     linreg()
     logreg()
     regularization()
+    metrics()

@@ -3,6 +3,7 @@
  * tests/exercises.test.ts прогоняет каждое упражнение в CPython: эталон проходит все тесты, заготовка — нет.
  */
 import type { BlockId } from '../lib/types';
+import { B2_EXERCISES } from './exercisesB2';
 
 export interface Exercise {
   id: string;
@@ -22,7 +23,7 @@ export interface Exercise {
 
 const py = String.raw;
 
-export const EXERCISES: Exercise[] = [
+const B01_EXERCISES: Exercise[] = [
   // ───────────── Блок 0 ─────────────
   {
     id: 'np-pairwise',
@@ -740,5 +741,7 @@ def test_predictions():
     packages: ['numpy', 'scikit-learn'],
   },
 ];
+
+export const EXERCISES: Exercise[] = [...B01_EXERCISES, ...B2_EXERCISES];
 
 export const exerciseById = (id: string) => EXERCISES.find((e) => e.id === id);
