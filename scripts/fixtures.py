@@ -399,6 +399,63 @@ def nn():
     dump("nn", {"softmax": sm, "ce": ce, "nets": nets, "adam": adam_path(1e-8), "momentum": mom})
 
 
+def preprocess():
+    from scipy.special import rel_entr
+    from scipy.stats import ks_2samp
+    from sklearn.impute import MissingIndicator, SimpleImputer
+    rng = np.random.default_rng(41)
+    X = rng.integers(0, 6, (25, 4)).astype(float)
+    X[:, 1] = np.round(rng.normal(10, 3, 25), 2)
+    mask = rng.random((25, 4)) < 0.2
+    mask[:, 3] = False                     # столбец без пропусков
+    Xm = X.copy(); Xm[mask] = np.nan
+    Xq = rng.integers(0, 6, (6, 4)).astype(float); Xq[rng.random((6, 4)) < 0.3] = np.nan
+    imp = {s: {"stats": SimpleImputer(strategy=s).fit(Xm).statistics_, "out": SimpleImputer(strategy=s, add_indicator=True).fit(Xm).transform(Xq)}
+           for s in ["mean", "median", "most_frequent"]}
+    mi = MissingIndicator().fit(Xm)
+    nan2none = lambda A: [[None if np.isnan(v) else float(v) for v in r] for r in A]
+    ref = rng.normal(0, 1, 2000)
+    drift = []
+    for shift, scale in [(0, 1), (0.25, 1), (0.6, 1.3), (1.2, 0.8)]:
+        cur = rng.normal(shift, scale, 1500)
+        edges = np.quantile(ref, np.arange(1, 10) / 10)
+        p = np.bincount(np.searchsorted(edges, ref, side="left"), minlength=10) / len(ref)
+        q = np.bincount(np.searchsorted(edges, cur, side="left"), minlength=10) / len(cur)
+        pe, qe = np.maximum(p, 1e-4), np.maximum(q, 1e-4)
+        val = float(np.sum((qe - pe) * np.log(qe / pe)))
+        assert abs(val - (rel_entr(qe, pe).sum() + rel_entr(pe, qe).sum())) < 1e-12, "PSI = KL(q||p) + KL(p||q)"
+        drift.append({"cur": cur, "psi": val, "ks": ks_2samp(ref, cur).statistic, "p": p, "q": q})
+    a = rng.integers(0, 8, 30).astype(float); b = rng.integers(2, 10, 25).astype(float)
+    dump("preprocess", {"X": nan2none(Xm), "Xq": nan2none(Xq), "imp": imp, "micols": mi.features_, "ref": ref, "drift": drift,
+                        "ties": {"a": a, "b": b, "ks": ks_2samp(a, b).statistic}})
+
+
+def serving():
+    import sys
+    sys.path.insert(0, str(OUT.parent.parent / "examples" / "fastapi_service"))
+    from app import Client
+    from pydantic import ValidationError
+    G = {"tenure_months": 5, "monthly_fee": 42.5, "support_calls": 4, "tariff": "basic", "region": "north"}
+    variants = {
+        "tenure_months": ["5", " 7.5 ", True, None, "abc", [1], -1, 600, 600.5, "1e2", ".5", "5.", "", 0],
+        "monthly_fee": [None, -1, 0, "12.5", "x", False],
+        "support_calls": [4.0, 4.5, "4", "4.0", "4.5", " 4 ", "x", True, None, -1, 1000, 1001, "+3", "1e1"],
+        "tariff": [1, "gold", "Basic", "premium", None],
+        "region": [5, "", "x" * 40, "x" * 41, "ёжик", None],
+    }
+    cases = [G, {}, {**G, "x": 1, "a": 2}, {k: v for k, v in G.items() if k != "monthly_fee"},
+             {"tenure_months": -3, "tariff": "gold", "extra": True}]
+    for k, vs in variants.items():
+        cases += [{**G, k: v} for v in vs]
+    out = []
+    for c in cases:
+        try:
+            out.append({"payload": c, "ok": True, "value": Client(**c).model_dump()})
+        except ValidationError as e:
+            out.append({"payload": c, "ok": False, "errors": [{"type": x["type"], "loc": list(x["loc"]), "msg": x["msg"]} for x in e.errors()]})
+    dump("serving", {"cases": out})
+
+
 if __name__ == "__main__":
     basics()
     linreg()
@@ -409,3 +466,5 @@ if __name__ == "__main__":
     validation()
     classic()
     nn()
+    preprocess()
+    serving()

@@ -45,4 +45,7 @@ export const SIMS: Record<SimId, LazyExoticComponent<ComponentType>> = {
   activations: lazy(() => import('./ActivationsSim')),
   optimizers: lazy(() => import('./OptimizersSim')),
   softmax: lazy(() => import('./SoftmaxSim')),
+  imputation: lazy(() => import('./ImputationSim')),
+  'api-request': lazy(() => import('./ApiRequestSim')),
+  drift: lazy(() => import('./DriftSim')),
 };

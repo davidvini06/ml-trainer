@@ -7,3 +7,4 @@ __pycache__
 *.pdf
 tsconfig.tsbuildinfo
 catboost_info/
+examples/fastapi_service/model.joblib

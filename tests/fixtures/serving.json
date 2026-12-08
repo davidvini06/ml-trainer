@@ -1,0 +1,957 @@
+{
+ "cases": [
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {},
+   "ok": false,
+   "errors": [
+    {
+     "type": "missing",
+     "loc": [
+      "tenure_months"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "support_calls"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "tariff"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "region"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north",
+    "x": 1,
+    "a": 2
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "extra_forbidden",
+     "loc": [
+      "x"
+     ],
+     "msg": "Extra inputs are not permitted"
+    },
+    {
+     "type": "extra_forbidden",
+     "loc": [
+      "a"
+     ],
+     "msg": "Extra inputs are not permitted"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": null,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": -3,
+    "tariff": "gold",
+    "extra": true
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "greater_than_equal",
+     "loc": [
+      "tenure_months"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "support_calls"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "type": "literal_error",
+     "loc": [
+      "tariff"
+     ],
+     "msg": "Input should be 'basic', 'standard' or 'premium'"
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "region"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "type": "extra_forbidden",
+     "loc": [
+      "extra"
+     ],
+     "msg": "Extra inputs are not permitted"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": "5",
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": " 7.5 ",
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 7.5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": true,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 1.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": null,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "float_type",
+     "loc": [
+      "tenure_months"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": "abc",
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "float_parsing",
+     "loc": [
+      "tenure_months"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": [
+     1
+    ],
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "float_type",
+     "loc": [
+      "tenure_months"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": -1,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "greater_than_equal",
+     "loc": [
+      "tenure_months"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 600,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 600.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 600.5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "less_than_equal",
+     "loc": [
+      "tenure_months"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": "1e2",
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 100.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": ".5",
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 0.5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": "5.",
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": "",
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "float_parsing",
+     "loc": [
+      "tenure_months"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 0.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": null,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": null,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": -1,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "greater_than_equal",
+     "loc": [
+      "monthly_fee"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 0,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 0.0,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": "12.5",
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 12.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": "x",
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "float_parsing",
+     "loc": [
+      "monthly_fee"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": false,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 0.0,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4.0,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4.5,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "int_from_float",
+     "loc": [
+      "support_calls"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": "4",
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": "4.0",
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": "4.5",
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "support_calls"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": " 4 ",
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": "x",
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "support_calls"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": true,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 1,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": null,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "int_type",
+     "loc": [
+      "support_calls"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": -1,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "greater_than_equal",
+     "loc": [
+      "support_calls"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 1000,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 1000,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 1001,
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "less_than_equal",
+     "loc": [
+      "support_calls"
+     ],
+     "msg": "Input should be less than or equal to 1000"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": "+3",
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 3,
+    "tariff": "basic",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": "1e1",
+    "tariff": "basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "support_calls"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": 1,
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "literal_error",
+     "loc": [
+      "tariff"
+     ],
+     "msg": "Input should be 'basic', 'standard' or 'premium'"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "gold",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "literal_error",
+     "loc": [
+      "tariff"
+     ],
+     "msg": "Input should be 'basic', 'standard' or 'premium'"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "Basic",
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "literal_error",
+     "loc": [
+      "tariff"
+     ],
+     "msg": "Input should be 'basic', 'standard' or 'premium'"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "premium",
+    "region": "north"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "premium",
+    "region": "north"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": null,
+    "region": "north"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "literal_error",
+     "loc": [
+      "tariff"
+     ],
+     "msg": "Input should be 'basic', 'standard' or 'premium'"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": 5
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "string_type",
+     "loc": [
+      "region"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": ""
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "string_too_short",
+     "loc": [
+      "region"
+     ],
+     "msg": "String should have at least 1 character"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "string_too_long",
+     "loc": [
+      "region"
+     ],
+     "msg": "String should have at most 40 characters"
+    }
+   ]
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "ёжик"
+   },
+   "ok": true,
+   "value": {
+    "tenure_months": 5.0,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": "ёжик"
+   }
+  },
+  {
+   "payload": {
+    "tenure_months": 5,
+    "monthly_fee": 42.5,
+    "support_calls": 4,
+    "tariff": "basic",
+    "region": null
+   },
+   "ok": false,
+   "errors": [
+    {
+     "type": "string_type",
+     "loc": [
+      "region"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  }
+ ]
+}

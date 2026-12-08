@@ -81,6 +81,12 @@ export const TASK_LIST: TaskType[] = [
   T('softmax-calc', 'Softmax', 'b6', 'softmax'),
   T('ce-calc', 'Cross-entropy и её градиент', 'b6', 'softmax'),
   T('concept-b6', 'Вопросы: нейросети', 'b6', 'mlp', 'concept'),
+  T('impute-calc', 'Заполнение пропусков SimpleImputer', 'b7', 'missing'),
+  T('impute-variance', 'Как заполнение средним сжимает дисперсию', 'b7', 'missing'),
+  T('ct-width', 'Сколько столбцов после ColumnTransformer', 'b7', 'missing'),
+  T('psi-calc', 'PSI по долям бинов', 'b7', 'monitoring'),
+  T('ks-calc', 'Статистика Колмогорова–Смирнова', 'b7', 'monitoring'),
+  T('concept-b7', 'Вопросы: пайплайн, сервис, мониторинг', 'b7', 'serving', 'concept'),
 ];
 
 export const TASK_TYPES: Record<string, TaskType> = Object.fromEntries(TASK_LIST.map((t) => [t.id, t]));

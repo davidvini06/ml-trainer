@@ -274,3 +274,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .sm-bar > div { position: absolute; top: 0; bottom: 0; opacity: 0.8; }
 .sm-bar span { position: absolute; right: 6px; top: 0; font-size: 0.75rem; line-height: 18px; }
 .text-red { color: var(--bad); } .text-green { color: var(--ok); } .text-yellow { color: var(--warn); } .text-accent { color: var(--accent); } .text-violet { color: var(--accent-2); }
+.api-sim { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; box-sizing: border-box; padding: 10px 14px; }
+.api-body, .api-response { width: 100%; box-sizing: border-box; min-height: 260px; margin: 0; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+.api-body { resize: vertical; }
+.api-response { white-space: pre-wrap; overflow: auto; max-height: 360px; }
