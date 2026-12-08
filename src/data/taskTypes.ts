@@ -55,6 +55,14 @@ export const TASK_LIST: TaskType[] = [
   T('boost-step', 'Шаг градиентного бустинга', 'b3', 'boosting'),
   T('boost-shrink', 'Learning rate бустинга', 'b3', 'boosting'),
   T('concept-b3', 'Вопросы: деревья и ансамбли', 'b3', 'bag-vs-boost', 'concept'),
+  T('kfold-sizes', 'KFold: размеры фолдов', 'b4', 'cv'),
+  T('kfold-indices', 'KFold: какие индексы в val', 'b4', 'cv'),
+  T('tss-split', 'TimeSeriesSplit', 'b4', 'cv'),
+  T('poly-features', 'Сколько полиномиальных признаков', 'b4', 'complexity'),
+  T('bias-var', 'Смещение и дисперсия в точке', 'b4', 'complexity'),
+  T('cv-fits', 'Сколько обучений у GridSearchCV', 'b4', 'tuning'),
+  T('random-search', 'Сколько испытаний случайного поиска', 'b4', 'tuning'),
+  T('concept-b4', 'Вопросы: валидация, подбор, утечки', 'b4', 'pipeline', 'concept'),
 ];
 
 export const TASK_TYPES: Record<string, TaskType> = Object.fromEntries(TASK_LIST.map((t) => [t.id, t]));

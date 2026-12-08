@@ -240,6 +240,27 @@ def trees():
     })
 
 
+def validation():
+    from sklearn.model_selection import KFold, StratifiedKFold, TimeSeriesSplit
+    from sklearn.preprocessing import PolynomialFeatures
+    rng = np.random.default_rng(11)
+    kf = [{"n": n, "k": k, "folds": [{"train": tr, "val": va} for tr, va in KFold(k).split(np.zeros(n))]}
+          for n, k in [(10, 3), (23, 5), (7, 7)]]
+    strat = []
+    for y in [rng.integers(0, 2, 30), np.array([1] * 4 + [0] * 17), rng.integers(0, 3, 26), np.array(list("bbaaccabcaabbb"))]:
+        enc = {c: i for i, c in enumerate(sorted(set(y.tolist())))}
+        yy = np.array([enc[v] for v in y.tolist()])
+        strat.append({"y": yy, "k": 3, "folds": [{"train": tr, "val": va} for tr, va in StratifiedKFold(3).split(np.zeros(len(yy)), yy)]})
+    tss = [{"n": n, "k": k, "folds": [{"train": tr, "val": va} for tr, va in TimeSeriesSplit(k).split(np.zeros(n))]}
+           for n, k in [(12, 3), (20, 4), (17, 5)]]
+    x = np.sort(rng.uniform(0, 5, 25))
+    y = np.sin(x) + rng.normal(0, 0.2, 25)
+    xt = np.linspace(0, 5, 41)
+    poly = [{"d": d, "pred": np.polyval(np.polyfit(x, y, d), xt)} for d in [0, 1, 3, 6]]
+    pf = [{"p": p, "d": d, "n": PolynomialFeatures(d).fit(np.zeros((1, p))).n_output_features_} for p, d in [(1, 3), (2, 2), (3, 3), (10, 2), (5, 4)]]
+    dump("validation", {"kfold": kf, "strat": strat, "tss": tss, "poly": {"x": x, "y": y, "xt": xt, "fits": poly}, "polyfeat": pf})
+
+
 if __name__ == "__main__":
     basics()
     linreg()
@@ -247,3 +268,4 @@ if __name__ == "__main__":
     regularization()
     metrics()
     trees()
+    validation()

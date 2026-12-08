@@ -20,6 +20,7 @@ from bank_common import dump_block
 import bank_b01
 import bank_b2
 import bank_b3
+import bank_b4
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "src" / "data" / "bank"
 
@@ -28,6 +29,7 @@ BLOCKS = {
     "b1": bank_b01.TYPES_B1,
     "b2": bank_b2.TYPES_B2,
     "b3": bank_b3.TYPES_B3,
+    "b4": bank_b4.TYPES_B4,
 }
 
 N_PER_TYPE = 60

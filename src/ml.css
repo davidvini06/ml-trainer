@@ -234,3 +234,21 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   .brand-sub { display: none; }
   .bar-row { grid-template-columns: 70px 1fr 56px; }
 }
+
+/* Блок 4 */
+.cv-grid { width: 100%; box-sizing: border-box; display: grid; gap: 3px; padding: 10px; align-items: center; }
+.cv-label { font-size: 0.75rem; color: var(--muted); padding-right: 6px; text-align: right; }
+.cv-label.active { color: var(--text); font-weight: 600; }
+.cv-cell { height: 22px; border-radius: 4px; display: flex; align-items: center; justify-content: center; opacity: 0.45; transition: opacity 0.2s; }
+.cv-cell.active { opacity: 1; }
+.cv-cell.train, .cv-sw.train { background: rgba(110, 168, 254, 0.45); }
+.cv-cell.val, .cv-sw.val { background: rgba(245, 185, 66, 0.75); }
+.cv-cell.off, .cv-sw.off { background: var(--bg-2); border: 1px dashed var(--border); }
+.cv-dot { width: 6px; height: 6px; border-radius: 50%; }
+.cv-dot.c0 { background: rgba(255, 255, 255, 0.55); }
+.cv-dot.c1 { background: var(--bad); }
+.cv-legend { display: flex; gap: 6px; align-items: center; justify-content: center; padding-bottom: 6px; }
+.cv-sw { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
+.hp-grid { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.leak-bars { width: 100%; box-sizing: border-box; padding: 10px 16px; display: flex; flex-direction: column; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .cv-cell { transition: none; } }

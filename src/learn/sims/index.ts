@@ -29,4 +29,8 @@ export const SIMS: Record<SimId, LazyExoticComponent<ComponentType>> = {
   boosting: lazy(() => import('./BoostingSim')),
   'early-stop': lazy(() => import('./EarlyStopSim')),
   'bias-variance': lazy(() => import('./BiasVarianceSim')),
+  'cv-folds': lazy(() => import('./CvFoldsSim')),
+  'poly-degree': lazy(() => import('./PolyDegreeSim')),
+  'hp-search': lazy(() => import('./HpSearchSim')),
+  leakage: lazy(() => import('./LeakageSim')),
 };
