@@ -73,6 +73,14 @@ export const TASK_LIST: TaskType[] = [
   T('target-enc', 'Target encoding со сглаживанием', 'b5', 'encoding'),
   T('onehot-cols', 'Сколько столбцов после one-hot', 'b5', 'encoding'),
   T('concept-b5', 'Вопросы: классические алгоритмы', 'b5', 'encoding', 'concept'),
+  T('nn-shapes', 'Размерности и число параметров MLP', 'b6', 'mlp'),
+  T('neuron-grad', 'Градиент одного нейрона', 'b6', 'backprop'),
+  T('act-deriv', 'Активации и их производные', 'b6', 'activations'),
+  T('momentum-step', 'Шаг SGD с моментом', 'b6', 'optimizers'),
+  T('adam-step', 'Два шага Adam', 'b6', 'optimizers'),
+  T('softmax-calc', 'Softmax', 'b6', 'softmax'),
+  T('ce-calc', 'Cross-entropy и её градиент', 'b6', 'softmax'),
+  T('concept-b6', 'Вопросы: нейросети', 'b6', 'mlp', 'concept'),
 ];
 
 export const TASK_TYPES: Record<string, TaskType> = Object.fromEntries(TASK_LIST.map((t) => [t.id, t]));

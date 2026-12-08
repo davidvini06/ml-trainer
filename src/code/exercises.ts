@@ -7,6 +7,7 @@ import { B2_EXERCISES } from './exercisesB2';
 import { B3_EXERCISES } from './exercisesB3';
 import { B4_EXERCISES } from './exercisesB4';
 import { B5_EXERCISES } from './exercisesB5';
+import { B6_EXERCISES } from './exercisesB6';
 
 export interface Exercise {
   id: string;
@@ -745,6 +746,6 @@ def test_predictions():
   },
 ];
 
-export const EXERCISES: Exercise[] = [...B01_EXERCISES, ...B2_EXERCISES, ...B3_EXERCISES, ...B4_EXERCISES, ...B5_EXERCISES];
+export const EXERCISES: Exercise[] = [...B01_EXERCISES, ...B2_EXERCISES, ...B3_EXERCISES, ...B4_EXERCISES, ...B5_EXERCISES, ...B6_EXERCISES];
 
 export const exerciseById = (id: string) => EXERCISES.find((e) => e.id === id);

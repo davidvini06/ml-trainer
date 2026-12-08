@@ -40,4 +40,9 @@ export const SIMS: Record<SimId, LazyExoticComponent<ComponentType>> = {
   'pca-2d': lazy(() => import('./Pca2dSim')),
   'pca-3d': lazy(() => import('./Pca3dSim')),
   'target-encoding': lazy(() => import('./TargetEncodingSim')),
+  'mlp-playground': lazy(() => import('./MlpSim')),
+  'backprop-graph': lazy(() => import('./BackpropSim')),
+  activations: lazy(() => import('./ActivationsSim')),
+  optimizers: lazy(() => import('./OptimizersSim')),
+  softmax: lazy(() => import('./SoftmaxSim')),
 };

@@ -267,3 +267,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .project-done { font-size: 0.92rem; color: var(--muted); }
 .project-done b, .project-deliverable b { color: var(--text); }
 .project-deliverable { border-top: 1px solid var(--border); padding-top: 10px; }
+.quad-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+.sm-bars { width: 100%; box-sizing: border-box; padding: 10px 16px; display: grid; gap: 8px; }
+.sm-row { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 10px; align-items: center; font-variant-numeric: tabular-nums; }
+.sm-bar { position: relative; height: 18px; background: var(--bg-2); border-radius: 5px; overflow: hidden; }
+.sm-bar > div { position: absolute; top: 0; bottom: 0; opacity: 0.8; }
+.sm-bar span { position: absolute; right: 6px; top: 0; font-size: 0.75rem; line-height: 18px; }
+.text-red { color: var(--bad); } .text-green { color: var(--ok); } .text-yellow { color: var(--warn); } .text-accent { color: var(--accent); } .text-violet { color: var(--accent-2); }

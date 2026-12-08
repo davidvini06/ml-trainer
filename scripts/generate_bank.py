@@ -22,6 +22,7 @@ import bank_b2
 import bank_b3
 import bank_b4
 import bank_b5
+import bank_b6
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "src" / "data" / "bank"
 
@@ -32,6 +33,7 @@ BLOCKS = {
     "b3": bank_b3.TYPES_B3,
     "b4": bank_b4.TYPES_B4,
     "b5": bank_b5.TYPES_B5,
+    "b6": bank_b6.TYPES_B6,
 }
 
 N_PER_TYPE = 60

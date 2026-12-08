@@ -307,6 +307,98 @@ def classic():
     })
 
 
+def nn():
+    import warnings
+    from scipy.special import softmax as sp_softmax
+    from sklearn.metrics import log_loss
+    from sklearn.neural_network import MLPClassifier
+    from sklearn.neural_network._stochastic_optimizers import AdamOptimizer
+    rng = np.random.default_rng(31)
+    Z = [rng.normal(0, 3, 4) for _ in range(5)] + [np.array([1000.0, 999.0, -5.0])]
+    sm = [{"z": z, "p": sp_softmax(z)} for z in Z]
+    yk = rng.integers(0, 3, 20)
+    P = sp_softmax(rng.normal(0, 1.5, (20, 3)), axis=1)
+    ce = {"y": yk, "P": P, "loss": log_loss(yk, P, labels=[0, 1, 2])}
+
+    acts = {"relu": lambda z: np.maximum(z, 0), "tanh": np.tanh, "logistic": lambda z: 1 / (1 + np.exp(-z))}
+
+    def fwd(Ws, bs, X, act, out):
+        A = X
+        for l, (W, b) in enumerate(zip(Ws, bs)):
+            Zl = A @ W + b
+            if l < len(Ws) - 1:
+                A = acts[act](Zl)
+            elif out == "softmax":
+                A = sp_softmax(Zl, axis=1)
+            else:
+                A = 1 / (1 + np.exp(-Zl))
+        return A
+
+    def loss(Ws, bs, X, y, act, out):
+        P = fwd(Ws, bs, X, act, out)
+        if out == "softmax":
+            return -np.mean(np.log(P[np.arange(len(y)), y]))
+        p = P[:, 0]
+        return -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
+
+    nets = []
+    for sizes, act, out, ncls in [([2, 5, 3], "relu", "softmax", 3), ([3, 4, 4, 1], "tanh", "sigmoid", 2), ([2, 6, 1], "logistic", "sigmoid", 2)]:
+        Ws = [rng.normal(0, 0.8, (a, b)) for a, b in zip(sizes[:-1], sizes[1:])]
+        bs = [rng.normal(0, 0.3, b) for b in sizes[1:]]
+        X = rng.normal(size=(12, sizes[0]))
+        y = np.arange(12) % ncls
+        rng.shuffle(y)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            clf = MLPClassifier(hidden_layer_sizes=tuple(sizes[1:-1]), activation=act, max_iter=1).fit(X, y)
+        clf.coefs_ = [W.copy() for W in Ws]
+        clf.intercepts_ = [b.copy() for b in bs]
+        proba = clf.predict_proba(X)
+        mine = fwd(Ws, bs, X, act, out)
+        check_p = mine if out == "softmax" else np.c_[1 - mine[:, 0], mine[:, 0]]
+        assert np.allclose(proba, check_p), "свой forward в numpy != sklearn"
+        # численный градиент в numpy: W по слоям построчно, затем b
+        flat = [x for W in Ws for x in W.ravel()] + [x for b in bs for x in b]
+        def unflat(f):
+            k = 0; Wn = []; bn = []
+            for W in Ws:
+                Wn.append(np.array(f[k:k + W.size]).reshape(W.shape)); k += W.size
+            for b in bs:
+                bn.append(np.array(f[k:k + b.size])); k += b.size
+            return Wn, bn
+        h = 1e-6
+        grad = []
+        for i in range(len(flat)):
+            a = list(flat); a[i] += h
+            c = list(flat); c[i] -= h
+            grad.append((loss(*unflat(a), X, y, act, out) - loss(*unflat(c), X, y, act, out)) / (2 * h))
+        nets.append({"sizes": sizes, "act": {"logistic": "sigmoid"}.get(act, act), "out": out, "W": Ws, "b": bs, "X": X, "y": y,
+                     "proba": proba, "loss": log_loss(y, proba), "grad": grad})
+
+    # Adam в форме статьи; при eps = 0 совпадает с AdamOptimizer из sklearn
+    def adam_path(eps, steps=6, lr=0.1, b1=0.9, b2=0.999):
+        p = np.array([1.5, -2.0]); m = np.zeros(2); v = np.zeros(2); out = []
+        for t in range(1, steps + 1):
+            g = np.array([2 * p[0], 20 * p[1]])
+            m = b1 * m + (1 - b1) * g; v = b2 * v + (1 - b2) * g * g
+            p = p - lr * (m / (1 - b1 ** t)) / (np.sqrt(v / (1 - b2 ** t)) + eps)
+            out.append(p.copy())
+        return np.array(out)
+    sk = [np.array([1.5, -2.0])]
+    opt = AdamOptimizer(sk, learning_rate_init=0.1, epsilon=0.0)
+    sk_path = []
+    for _ in range(6):
+        g = np.array([2 * sk[0][0], 20 * sk[0][1]])
+        opt.update_params(sk, [g])
+        sk_path.append(sk[0].copy())
+    assert np.allclose(adam_path(0.0), np.array(sk_path)), "Adam (статья, eps=0) != sklearn AdamOptimizer"
+    p = np.array([1.5, -2.0]); buf = np.zeros(2); mom = []
+    for _ in range(6):
+        g = np.array([2 * p[0], 20 * p[1]])
+        buf = 0.9 * buf + g; p = p - 0.02 * buf; mom.append(p.copy())
+    dump("nn", {"softmax": sm, "ce": ce, "nets": nets, "adam": adam_path(1e-8), "momentum": mom})
+
+
 if __name__ == "__main__":
     basics()
     linreg()
@@ -316,3 +408,4 @@ if __name__ == "__main__":
     trees()
     validation()
     classic()
+    nn()
